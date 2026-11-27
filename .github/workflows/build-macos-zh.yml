@@ -1,0 +1,85 @@
+name: Build macOS Zero Hour App
+
+permissions:
+  contents: read
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-macos-zh:
+    name: generalsxzh@macos-vulkan
+    runs-on: macos-14
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Setup vcpkg
+        uses: lukka/run-vcpkg@v11
+        with:
+          vcpkgGitCommitId: '99541cc939bf01ae3c42f928266d648f5acb88fd'
+
+      - name: Install Build Dependencies
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_UPGRADE: "1"
+          HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: "1"
+        run: |
+          brew install cmake ninja meson pkg-config autoconf autoconf-archive automake libtool \
+            glslang sdl3 freetype fontconfig \
+            ffmpeg libbluray gnutls librist srt libssh zeromq \
+            libvpx webp jpeg-xl dav1d opencore-amr snappy aom libvmaf lame xz aribb24 libpng
+
+      - name: Install Vulkan SDK
+        run: |
+          VULKAN_ZIP="/tmp/vulkansdk-macos-1.4.341.1.zip"
+          VULKAN_URL="https://sdk.lunarg.com/sdk/download/1.4.341.1/mac/vulkansdk-macos-1.4.341.1.zip"
+          EXPECTED_SHA256="632cbe96c8ed6ed00c6ce25e3a7738c466134f76586e1c51f1419410d7f9042e"
+          for attempt in 1 2 3; do
+            rm -f "$VULKAN_ZIP"
+            if curl -fL --max-time 180 --retry 2 -o "$VULKAN_ZIP" "$VULKAN_URL"; then
+              ACTUAL_SHA256=$(shasum -a 256 "$VULKAN_ZIP" | awk '{print $1}')
+              if [ "$ACTUAL_SHA256" = "$EXPECTED_SHA256" ]; then break; fi
+            fi
+            sleep 10
+          done
+          mkdir -p /tmp/vulkan-extract
+          unzip -q -o "$VULKAN_ZIP" -d /tmp/vulkan-extract
+          VULKAN_APP=$(find /tmp/vulkan-extract -name "*.app" -type d | head -1)
+          VULKAN_BIN="$VULKAN_APP/Contents/MacOS/vulkansdk-macOS-1.4.341.1"
+          if [ ! -f "$VULKAN_BIN" ]; then
+            VULKAN_BIN=$(find /tmp/vulkan-extract -name "vulkansdk-macOS-*" -type f | head -1)
+            chmod +x "$VULKAN_BIN"
+          fi
+          INSTALL_TARGET="$HOME/VulkanSDK/1.4.341.1"
+          "$VULKAN_BIN" --root "$INSTALL_TARGET" --accept-licenses --default-answer --confirm-command install
+          echo "VULKAN_SDK=$INSTALL_TARGET/macOS" >> "$GITHUB_ENV"
+          rm -rf /tmp/vulkan-extract "$VULKAN_ZIP"
+
+      - name: Configure, Build & Bundle GeneralsXZH
+        env:
+          VULKAN_SDK: ${{ env.VULKAN_SDK }}
+          VCPKG_ROOT: ${{ env.VCPKG_ROOT }}
+          VCPKG_DEFAULT_TRIPLET: arm64-osx
+          CC: clang
+          CXX: clang++
+        run: |
+          cmake --preset macos-vulkan
+          NPROC=$(sysctl -n hw.ncpu)
+          cmake --build build/macos-vulkan --target z_generals -j "$NPROC"
+          ./scripts/build/macos/bundle-macos-zh.sh
+          mkdir -p /tmp/macos-zh-artifact
+          unzip -q GeneralsXZH-macos-arm64.zip -d /tmp/macos-zh-artifact
+          tar -C /tmp/macos-zh-artifact -cf /tmp/macos-zh-artifact/GeneralsXZH-macos-arm64.tar GeneralsXZH.app
+          ls -lh /tmp/macos-zh-artifact/GeneralsXZH-macos-arm64.tar
+
+      - name: Upload macOS App Tar
+        uses: actions/upload-artifact@v7
+        with:
+          name: macos-generalsxzh-app
+          path: /tmp/macos-zh-artifact/GeneralsXZH-macos-arm64.tar
+          if-no-files-found: error
