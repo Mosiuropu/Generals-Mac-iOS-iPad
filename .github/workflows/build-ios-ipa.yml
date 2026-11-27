@@ -1,0 +1,158 @@
+name: Build iOS Unsigned IPA
+
+permissions:
+  contents: read
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-ios-ipa:
+    name: generalsxzh@ios-vulkan
+    runs-on: macos-latest
+    timeout-minutes: 120
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Init DXVK Submodule (recursive)
+        run: git submodule update --init --recursive references/fbraz3-dxvk
+
+      - name: Setup vcpkg
+        uses: lukka/run-vcpkg@v11
+        with:
+          vcpkgGitCommitId: 'ffc071e0c08432c60c9b64f00334c0227667931b'
+
+      - name: Install Build Dependencies
+        run: |
+          brew update
+          brew install cmake ninja meson pkg-config xcodegen \
+            autoconf autoconf-archive automake libtool nasm
+          xcode-select -p
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-path
+
+      - name: Install Vulkan SDK (with iOS MoltenVK)
+        run: |
+          VULKAN_ZIP="/tmp/vulkansdk-macos-1.4.341.1.zip"
+          VULKAN_URL="https://sdk.lunarg.com/sdk/download/1.4.341.1/mac/vulkansdk-macos-1.4.341.1.zip"
+          EXPECTED_SHA256="632cbe96c8ed6ed00c6ce25e3a7738c466134f76586e1c51f1419410d7f9042e"
+
+          for attempt in 1 2 3; do
+            rm -f "$VULKAN_ZIP"
+            if curl -fL --max-time 180 --retry 2 -o "$VULKAN_ZIP" "$VULKAN_URL"; then
+              ACTUAL_SHA256=$(shasum -a 256 "$VULKAN_ZIP" | awk '{print $1}')
+              if [ "$ACTUAL_SHA256" = "$EXPECTED_SHA256" ]; then
+                break
+              fi
+            fi
+            sleep 10
+          done
+
+          mkdir -p /tmp/vulkan-extract
+          unzip -q -o "$VULKAN_ZIP" -d /tmp/vulkan-extract
+          VULKAN_APP=$(find /tmp/vulkan-extract -name "*.app" -type d | head -1)
+          VULKAN_BIN="$VULKAN_APP/Contents/MacOS/vulkansdk-macOS-1.4.341.1"
+          if [ ! -f "$VULKAN_BIN" ]; then
+            VULKAN_BIN=$(find /tmp/vulkan-extract -name "vulkansdk-macOS-*" -type f | head -1)
+            chmod +x "$VULKAN_BIN"
+          fi
+
+          INSTALL_TARGET="$HOME/VulkanSDK/1.4.341.1"
+          "$VULKAN_BIN" \
+            --root "$INSTALL_TARGET" \
+            --accept-licenses \
+            --default-answer \
+            --confirm-command install com.lunarg.vulkan.core com.lunarg.vulkan.ios
+
+          VULKAN_SDK="$INSTALL_TARGET/macOS"
+          if [ ! -f "$VULKAN_SDK/lib/MoltenVK.xcframework/ios-arm64/libMoltenVK.a" ]; then
+            echo "ERROR: iOS MoltenVK.xcframework not found in $VULKAN_SDK"
+            find "$INSTALL_TARGET" -maxdepth 4
+            exit 1
+          fi
+          echo "VULKAN_SDK=$VULKAN_SDK" >> "$GITHUB_ENV"
+          rm -rf /tmp/vulkan-extract "$VULKAN_ZIP"
+
+      - name: Fetch Runtime MoltenVK.framework
+        run: ./scripts/build/ios/fetch-moltenvk.sh
+
+      - name: Configure & Build z_generals (ios-vulkan)
+        env:
+          VULKAN_SDK: ${{ env.VULKAN_SDK }}
+          VCPKG_ROOT: ${{ env.VCPKG_ROOT }}
+        run: |
+          cmake --preset ios-vulkan
+          NPROC=$(sysctl -n hw.ncpu)
+          cmake --build build/ios-vulkan --target z_generals -j "$NPROC"
+
+      - name: Package Unsigned IPA
+        run: |
+          BUILD_DIR="build/ios-vulkan"
+          IOS_DIR="ios"
+          DERIVED="${IOS_DIR}/build"
+          OUT_DIR="build/ios-ipa"
+          APP_NAME="GeneralsXZH"
+          GAME_BIN="${BUILD_DIR}/GeneralsMD/GeneralsXZH.app/GeneralsXZH"
+          DXVK_BUILD="${BUILD_DIR}/_deps/dxvk-build-macos"
+          MVK_FRAMEWORK="${HOME}/GeneralsX/MoltenVK/MoltenVK/MoltenVK/dynamic/MoltenVK.xcframework/ios-arm64/MoltenVK.framework"
+
+          test -f "${GAME_BIN}"
+          (cd "${IOS_DIR}" && xcodegen generate --quiet)
+          xcodebuild -project "${IOS_DIR}/${APP_NAME}.xcodeproj" \
+            -scheme "${APP_NAME}" -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "${DERIVED}" \
+            CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO \
+            build | tail -20
+
+          SHELL_APP="${DERIVED}/Build/Products/Release-iphoneos/${APP_NAME}.app"
+          rm -rf "${OUT_DIR}"
+          mkdir -p "${OUT_DIR}/Payload"
+          cp -R "${SHELL_APP}" "${OUT_DIR}/Payload/"
+          APP="${OUT_DIR}/Payload/${APP_NAME}.app"
+          rm -rf "${APP}/_CodeSignature"
+
+          cp "${GAME_BIN}" "${APP}/${APP_NAME}"
+          mkdir -p "${APP}/Frameworks"
+          for lib in \
+            "${DXVK_BUILD}/src/d3d8/libdxvk_d3d8.0.dylib" \
+            "${DXVK_BUILD}/src/d3d9/libdxvk_d3d9.0.dylib" \
+            "${BUILD_DIR}/_deps/sdl3-build/libSDL3.0.dylib" \
+            "${BUILD_DIR}/_deps/sdl3_image-build/libSDL3_image.0.dylib" \
+            "${BUILD_DIR}/_deps/openal_soft-build/libopenal.1.24.2.dylib" \
+            "${BUILD_DIR}/libgamespy.dylib"; do
+            if [ -f "${lib}" ]; then
+              cp "${lib}" "${APP}/Frameworks/"
+            elif [ "$(basename "${lib}")" != "libgamespy.dylib" ]; then
+              echo "ERROR: missing required dylib ${lib}"
+              exit 1
+            fi
+          done
+
+          if [ -f "${APP}/Frameworks/libopenal.1.24.2.dylib" ]; then
+            mv "${APP}/Frameworks/libopenal.1.24.2.dylib" "${APP}/Frameworks/libopenal.1.dylib"
+          fi
+          cp -R "${MVK_FRAMEWORK}" "${APP}/Frameworks/"
+
+          ICON_SRC="${IOS_DIR}/Stub/Assets.xcassets/AppIcon.appiconset/icon.png"
+          if [ -f "${ICON_SRC}" ]; then
+            sips -z 120 120 "${ICON_SRC}" --out "${APP}/AppIcon60x60@2x.png" >/dev/null
+            sips -z 152 152 "${ICON_SRC}" --out "${APP}/AppIcon76x76@2x.png" >/dev/null
+            sips -z 167 167 "${ICON_SRC}" --out "${APP}/AppIcon83.5x83.5@2x.png" >/dev/null
+          fi
+
+          install_name_tool -add_rpath "@executable_path/Frameworks" "${APP}/${APP_NAME}" 2>/dev/null || true
+
+          (cd "${OUT_DIR}" && zip -qry GeneralsXZH-unsigned.ipa Payload)
+          ls -lh "${OUT_DIR}/GeneralsXZH-unsigned.ipa"
+
+      - name: Upload Unsigned IPA Artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: GeneralsXZH-unsigned-ipa
+          path: build/ios-ipa/GeneralsXZH-unsigned.ipa
+          if-no-files-found: error
