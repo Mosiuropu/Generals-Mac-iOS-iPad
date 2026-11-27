@@ -27,10 +27,40 @@ jobs:
           vcpkgGitCommitId: '99541cc939bf01ae3c42f928266d648f5acb88fd'
 
       - name: Install Build Dependencies
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_UPGRADE: "1"
+          HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: "1"
         run: |
-          brew update
-          brew install cmake ninja meson pkg-config xcodegen glslang \
-            autoconf autoconf-archive automake libtool nasm
+          for tool_pkg in \
+            "cmake:cmake" \
+            "ninja:ninja" \
+            "meson:meson" \
+            "pkg-config:pkg-config" \
+            "glslangValidator:glslang" \
+            "autoconf:autoconf" \
+            "automake:automake" \
+            "glibtool:libtool" \
+            "nasm:nasm"; do
+            cmd="${tool_pkg%%:*}"
+            pkg="${tool_pkg#*:}"
+            if ! command -v "$cmd" >/dev/null 2>&1; then
+              brew install "$pkg"
+            fi
+          done
+          brew list autoconf-archive >/dev/null 2>&1 || brew install autoconf-archive
+
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            curl -fL -o /tmp/xcodegen.zip \
+              "https://github.com/yonaskolb/XcodeGen/releases/download/2.49.0/xcodegen.zip"
+            unzip -q -o /tmp/xcodegen.zip -d /tmp/xcodegen
+            sudo mkdir -p /usr/local/bin /usr/local/share
+            sudo cp /tmp/xcodegen/xcodegen/bin/xcodegen /usr/local/bin/xcodegen
+            sudo cp -R /tmp/xcodegen/xcodegen/share/xcodegen /usr/local/share/xcodegen
+            sudo chmod +x /usr/local/bin/xcodegen
+            rm -rf /tmp/xcodegen /tmp/xcodegen.zip
+          fi
+          xcodegen --version
           xcode-select -p
           xcodebuild -version
           xcrun --sdk iphoneos --show-sdk-path
