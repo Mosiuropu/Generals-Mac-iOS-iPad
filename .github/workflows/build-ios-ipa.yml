@@ -24,7 +24,7 @@ jobs:
       - name: Setup vcpkg
         uses: lukka/run-vcpkg@v11
         with:
-          vcpkgGitCommitId: 'ffc071e0c08432c60c9b64f00334c0227667931b'
+          vcpkgGitCommitId: '99541cc939bf01ae3c42f928266d648f5acb88fd'
 
       - name: Install Build Dependencies
         run: |
