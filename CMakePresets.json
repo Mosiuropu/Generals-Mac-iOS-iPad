@@ -312,6 +312,7 @@
                 "SAGE_USE_OPENAL": "ON",
                 "SAGE_USE_GLM": "ON",
                 "SAGE_USE_MOLTENVK": "ON",
+                "SAGE_USE_GAMESPY": "OFF",
                 "SAGE_USE_NGMP": "OFF",
                 "SAGE_DXVK_USE_LOCAL_FORK": "ON",
                 "SAGE_UPDATE_CHECK": "OFF",
