@@ -20,7 +20,7 @@
     },
     {
       "name": "gamenetworkingsockets",
-      "platform": "!(osx | emscripten)"
+      "platform": "!(osx | emscripten | ios)"
     },
     {
       "name": "ffmpeg",
