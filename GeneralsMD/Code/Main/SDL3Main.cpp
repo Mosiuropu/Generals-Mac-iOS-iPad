@@ -494,6 +494,14 @@ int main(int argc, char* argv[])
 
 		// Load Vulkan library for DXVK DirectX8→Vulkan translation
 		fprintf(stderr, "INFO: Loading Vulkan library...\n");
+#if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
+		// On iOS, SDL3's UIKit Vulkan loader checks SDL_HINT_VULKAN_LIBRARY, then
+		// dlsym(RTLD_DEFAULT, "vkGetInstanceProcAddr"), then "libvulkan.dylib".
+		// Point SDL directly at the embedded MoltenVK.framework so SDL3 and DXVK
+		// share the same dynamic MoltenVK instance without depending on static
+		// libMoltenVK.a symbols being retained in the executable.
+		SDL_SetHint(SDL_HINT_VULKAN_LIBRARY, "@executable_path/Frameworks/MoltenVK.framework/MoltenVK");
+#endif
 		if (!SDL_Vulkan_LoadLibrary(nullptr)) {
 			fprintf(stderr, "WARNING: Failed to load Vulkan: %s\n", SDL_GetError());
 			fprintf(stderr, "WARNING: Continuing without Vulkan (may use software rendering)\n");
