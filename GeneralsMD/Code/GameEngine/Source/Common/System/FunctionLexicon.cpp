@@ -43,6 +43,11 @@ extern WindowMsgHandledType PopupLadderSelectSystem( GameWindow *window, Unsigne
 extern WindowMsgHandledType PopupLadderSelectInput( GameWindow *window, UnsignedInt msg, WindowMsgData mData1, WindowMsgData mData2 );
 
 extern WindowMsgHandledType PopupBuddyNotificationSystem( GameWindow *window, UnsignedInt msg, WindowMsgData mData1, WindowMsgData mData2 );
+#define GAMESPY_CALLBACK(fn) ((void*)(fn))
+#else
+// Keep table entries present so NameKeyGenerator allocates identical NameKeyType IDs across clients
+// even when GameSpy/NGMP callbacks are compiled out (e.g. iOS).
+#define GAMESPY_CALLBACK(fn) nullptr
 #endif
 
 // WOL Buddy Overlay Right Click menu callbacks --------------------------------------------------------------
@@ -113,33 +118,29 @@ static FunctionLexicon::TableEntry gameWinSystemTable[] =
 #endif
 	{ NAMEKEY_INVALID, "SaveLoadMenuSystem",                 (void*)SaveLoadMenuSystem },
 	{ NAMEKEY_INVALID, "PopupCommunicatorSystem",            (void*)PopupCommunicatorSystem },
-#if defined(SAGE_USE_GAMESPY) || defined(SAGE_USE_NGMP)
-	{ NAMEKEY_INVALID, "PopupBuddyNotificationSystem",       (void*)PopupBuddyNotificationSystem },
-#endif
+	{ NAMEKEY_INVALID, "PopupBuddyNotificationSystem",       GAMESPY_CALLBACK(PopupBuddyNotificationSystem) },
 	{ NAMEKEY_INVALID, "PopupReplaySystem",                  (void*)PopupReplaySystem },
 	{ NAMEKEY_INVALID, "KeyboardOptionsMenuSystem",          (void*)KeyboardOptionsMenuSystem },
-#if defined(SAGE_USE_GAMESPY) || defined(SAGE_USE_NGMP)
-	{ NAMEKEY_INVALID, "WOLLadderScreenSystem",              (void*)WOLLadderScreenSystem },
-	{ NAMEKEY_INVALID, "WOLLoginMenuSystem",                 (void*)WOLLoginMenuSystem },
-	{ NAMEKEY_INVALID, "WOLLocaleSelectSystem",              (void*)WOLLocaleSelectSystem },
-	{ NAMEKEY_INVALID, "WOLLobbyMenuSystem",                 (void*)WOLLobbyMenuSystem },
-	{ NAMEKEY_INVALID, "WOLGameSetupMenuSystem",             (void*)WOLGameSetupMenuSystem },
-	{ NAMEKEY_INVALID, "WOLMapSelectMenuSystem",             (void*)WOLMapSelectMenuSystem },
-	{ NAMEKEY_INVALID, "WOLBuddyOverlaySystem",              (void*)WOLBuddyOverlaySystem },
-	{ NAMEKEY_INVALID, "WOLBuddyOverlayRCMenuSystem",        (void*)WOLBuddyOverlayRCMenuSystem },
-	{ NAMEKEY_INVALID, "RCGameDetailsMenuSystem",            (void*)RCGameDetailsMenuSystem },
-	{ NAMEKEY_INVALID, "GameSpyPlayerInfoOverlaySystem",     (void*)GameSpyPlayerInfoOverlaySystem },
-	{ NAMEKEY_INVALID, "WOLMessageWindowSystem",             (void*)WOLMessageWindowSystem },
-	{ NAMEKEY_INVALID, "WOLQuickMatchMenuSystem",            (void*)WOLQuickMatchMenuSystem },
-	{ NAMEKEY_INVALID, "WOLWelcomeMenuSystem",               (void*)WOLWelcomeMenuSystem },
-	{ NAMEKEY_INVALID, "WOLStatusMenuSystem",                (void*)WOLStatusMenuSystem },
-	{ NAMEKEY_INVALID, "WOLQMScoreScreenSystem",             (void*)WOLQMScoreScreenSystem },
-	{ NAMEKEY_INVALID, "WOLCustomScoreScreenSystem",         (void*)WOLCustomScoreScreenSystem },
-	{ NAMEKEY_INVALID, "NetworkDirectConnectSystem",         (void*)NetworkDirectConnectSystem },
-	{ NAMEKEY_INVALID, "PopupHostGameSystem",                (void*)PopupHostGameSystem },
-	{ NAMEKEY_INVALID, "PopupJoinGameSystem",                (void*)PopupJoinGameSystem },
-	{ NAMEKEY_INVALID, "PopupLadderSelectSystem",            (void*)PopupLadderSelectSystem },
-#endif
+	{ NAMEKEY_INVALID, "WOLLadderScreenSystem",              GAMESPY_CALLBACK(WOLLadderScreenSystem) },
+	{ NAMEKEY_INVALID, "WOLLoginMenuSystem",                 GAMESPY_CALLBACK(WOLLoginMenuSystem) },
+	{ NAMEKEY_INVALID, "WOLLocaleSelectSystem",              GAMESPY_CALLBACK(WOLLocaleSelectSystem) },
+	{ NAMEKEY_INVALID, "WOLLobbyMenuSystem",                 GAMESPY_CALLBACK(WOLLobbyMenuSystem) },
+	{ NAMEKEY_INVALID, "WOLGameSetupMenuSystem",             GAMESPY_CALLBACK(WOLGameSetupMenuSystem) },
+	{ NAMEKEY_INVALID, "WOLMapSelectMenuSystem",             GAMESPY_CALLBACK(WOLMapSelectMenuSystem) },
+	{ NAMEKEY_INVALID, "WOLBuddyOverlaySystem",              GAMESPY_CALLBACK(WOLBuddyOverlaySystem) },
+	{ NAMEKEY_INVALID, "WOLBuddyOverlayRCMenuSystem",        GAMESPY_CALLBACK(WOLBuddyOverlayRCMenuSystem) },
+	{ NAMEKEY_INVALID, "RCGameDetailsMenuSystem",            GAMESPY_CALLBACK(RCGameDetailsMenuSystem) },
+	{ NAMEKEY_INVALID, "GameSpyPlayerInfoOverlaySystem",     GAMESPY_CALLBACK(GameSpyPlayerInfoOverlaySystem) },
+	{ NAMEKEY_INVALID, "WOLMessageWindowSystem",             GAMESPY_CALLBACK(WOLMessageWindowSystem) },
+	{ NAMEKEY_INVALID, "WOLQuickMatchMenuSystem",            GAMESPY_CALLBACK(WOLQuickMatchMenuSystem) },
+	{ NAMEKEY_INVALID, "WOLWelcomeMenuSystem",               GAMESPY_CALLBACK(WOLWelcomeMenuSystem) },
+	{ NAMEKEY_INVALID, "WOLStatusMenuSystem",                GAMESPY_CALLBACK(WOLStatusMenuSystem) },
+	{ NAMEKEY_INVALID, "WOLQMScoreScreenSystem",             GAMESPY_CALLBACK(WOLQMScoreScreenSystem) },
+	{ NAMEKEY_INVALID, "WOLCustomScoreScreenSystem",         GAMESPY_CALLBACK(WOLCustomScoreScreenSystem) },
+	{ NAMEKEY_INVALID, "NetworkDirectConnectSystem",         GAMESPY_CALLBACK(NetworkDirectConnectSystem) },
+	{ NAMEKEY_INVALID, "PopupHostGameSystem",                GAMESPY_CALLBACK(PopupHostGameSystem) },
+	{ NAMEKEY_INVALID, "PopupJoinGameSystem",                GAMESPY_CALLBACK(PopupJoinGameSystem) },
+	{ NAMEKEY_INVALID, "PopupLadderSelectSystem",            GAMESPY_CALLBACK(PopupLadderSelectSystem) },
 	{ NAMEKEY_INVALID, "InGamePopupMessageSystem",           (void*)InGamePopupMessageSystem },
 	{ NAMEKEY_INVALID, "ControlBarSystem",                   (void*)ControlBarSystem },
 	{ NAMEKEY_INVALID, "ControlBarObserverSystem",           (void*)ControlBarObserverSystem },
@@ -197,26 +198,24 @@ static FunctionLexicon::TableEntry gameWinInputTable[] =
 #if !(RTS_GENERALS && RETAIL_COMPATIBLE_CRC)
 	{ NAMEKEY_INVALID, "ChallengeMenuInput",                (void*)ChallengeMenuInput }, // Added in Zero Hour
 #endif
-#if defined(SAGE_USE_GAMESPY) || defined(SAGE_USE_NGMP)
-	{ NAMEKEY_INVALID, "WOLLadderScreenInput",              (void*)WOLLadderScreenInput },
-	{ NAMEKEY_INVALID, "WOLLoginMenuInput",                 (void*)WOLLoginMenuInput },
-	{ NAMEKEY_INVALID, "WOLLocaleSelectInput",              (void*)WOLLocaleSelectInput },
-	{ NAMEKEY_INVALID, "WOLLobbyMenuInput",                 (void*)WOLLobbyMenuInput },
-	{ NAMEKEY_INVALID, "WOLGameSetupMenuInput",             (void*)WOLGameSetupMenuInput },
-	{ NAMEKEY_INVALID, "WOLMapSelectMenuInput",             (void*)WOLMapSelectMenuInput },
-	{ NAMEKEY_INVALID, "WOLBuddyOverlayInput",              (void*)WOLBuddyOverlayInput },
-	{ NAMEKEY_INVALID, "GameSpyPlayerInfoOverlayInput",     (void*)GameSpyPlayerInfoOverlayInput },
-	{ NAMEKEY_INVALID, "WOLMessageWindowInput",             (void*)WOLMessageWindowInput },
-	{ NAMEKEY_INVALID, "WOLQuickMatchMenuInput",            (void*)WOLQuickMatchMenuInput },
-	{ NAMEKEY_INVALID, "WOLWelcomeMenuInput",               (void*)WOLWelcomeMenuInput },
-	{ NAMEKEY_INVALID, "WOLStatusMenuInput",                (void*)WOLStatusMenuInput },
-	{ NAMEKEY_INVALID, "WOLQMScoreScreenInput",             (void*)WOLQMScoreScreenInput },
-	{ NAMEKEY_INVALID, "WOLCustomScoreScreenInput",         (void*)WOLCustomScoreScreenInput },
-	{ NAMEKEY_INVALID, "NetworkDirectConnectInput",         (void*)NetworkDirectConnectInput },
-	{ NAMEKEY_INVALID, "PopupHostGameInput",                (void*)PopupHostGameInput },
-	{ NAMEKEY_INVALID, "PopupJoinGameInput",                (void*)PopupJoinGameInput },
-	{ NAMEKEY_INVALID, "PopupLadderSelectInput",            (void*)PopupLadderSelectInput },
-#endif
+	{ NAMEKEY_INVALID, "WOLLadderScreenInput",              GAMESPY_CALLBACK(WOLLadderScreenInput) },
+	{ NAMEKEY_INVALID, "WOLLoginMenuInput",                 GAMESPY_CALLBACK(WOLLoginMenuInput) },
+	{ NAMEKEY_INVALID, "WOLLocaleSelectInput",              GAMESPY_CALLBACK(WOLLocaleSelectInput) },
+	{ NAMEKEY_INVALID, "WOLLobbyMenuInput",                 GAMESPY_CALLBACK(WOLLobbyMenuInput) },
+	{ NAMEKEY_INVALID, "WOLGameSetupMenuInput",             GAMESPY_CALLBACK(WOLGameSetupMenuInput) },
+	{ NAMEKEY_INVALID, "WOLMapSelectMenuInput",             GAMESPY_CALLBACK(WOLMapSelectMenuInput) },
+	{ NAMEKEY_INVALID, "WOLBuddyOverlayInput",              GAMESPY_CALLBACK(WOLBuddyOverlayInput) },
+	{ NAMEKEY_INVALID, "GameSpyPlayerInfoOverlayInput",     GAMESPY_CALLBACK(GameSpyPlayerInfoOverlayInput) },
+	{ NAMEKEY_INVALID, "WOLMessageWindowInput",             GAMESPY_CALLBACK(WOLMessageWindowInput) },
+	{ NAMEKEY_INVALID, "WOLQuickMatchMenuInput",            GAMESPY_CALLBACK(WOLQuickMatchMenuInput) },
+	{ NAMEKEY_INVALID, "WOLWelcomeMenuInput",               GAMESPY_CALLBACK(WOLWelcomeMenuInput) },
+	{ NAMEKEY_INVALID, "WOLStatusMenuInput",                GAMESPY_CALLBACK(WOLStatusMenuInput) },
+	{ NAMEKEY_INVALID, "WOLQMScoreScreenInput",             GAMESPY_CALLBACK(WOLQMScoreScreenInput) },
+	{ NAMEKEY_INVALID, "WOLCustomScoreScreenInput",         GAMESPY_CALLBACK(WOLCustomScoreScreenInput) },
+	{ NAMEKEY_INVALID, "NetworkDirectConnectInput",         GAMESPY_CALLBACK(NetworkDirectConnectInput) },
+	{ NAMEKEY_INVALID, "PopupHostGameInput",                GAMESPY_CALLBACK(PopupHostGameInput) },
+	{ NAMEKEY_INVALID, "PopupJoinGameInput",                GAMESPY_CALLBACK(PopupJoinGameInput) },
+	{ NAMEKEY_INVALID, "PopupLadderSelectInput",            GAMESPY_CALLBACK(PopupLadderSelectInput) },
 	{ NAMEKEY_INVALID, "InGamePopupMessageInput",           (void*)InGamePopupMessageInput },
 	{ NAMEKEY_INVALID, "ControlBarInput",                   (void*)ControlBarInput },
 	{ NAMEKEY_INVALID, "ReplayControlInput",                (void*)ReplayControlInput },
@@ -275,28 +274,26 @@ static FunctionLexicon::TableEntry winLayoutInitTable[] =
 #if !(RTS_GENERALS && RETAIL_COMPATIBLE_CRC)
 	{ NAMEKEY_INVALID, "ChallengeMenuInit",             (void*)ChallengeMenuInit }, // Added in Zero Hour
 #endif
-#if defined(SAGE_USE_GAMESPY) || defined(SAGE_USE_NGMP)
-	{ NAMEKEY_INVALID, "WOLLadderScreenInit",           (void*)WOLLadderScreenInit },
-	{ NAMEKEY_INVALID, "WOLLoginMenuInit",              (void*)WOLLoginMenuInit },
-	{ NAMEKEY_INVALID, "WOLLocaleSelectInit",           (void*)WOLLocaleSelectInit },
-	{ NAMEKEY_INVALID, "WOLLobbyMenuInit",              (void*)WOLLobbyMenuInit },
-	{ NAMEKEY_INVALID, "WOLGameSetupMenuInit",          (void*)WOLGameSetupMenuInit },
-	{ NAMEKEY_INVALID, "WOLMapSelectMenuInit",          (void*)WOLMapSelectMenuInit },
-	{ NAMEKEY_INVALID, "WOLBuddyOverlayInit",           (void*)WOLBuddyOverlayInit },
-	{ NAMEKEY_INVALID, "WOLBuddyOverlayRCMenuInit",     (void*)WOLBuddyOverlayRCMenuInit },
-	{ NAMEKEY_INVALID, "RCGameDetailsMenuInit",         (void*)RCGameDetailsMenuInit },
-	{ NAMEKEY_INVALID, "GameSpyPlayerInfoOverlayInit",  (void*)GameSpyPlayerInfoOverlayInit },
-	{ NAMEKEY_INVALID, "WOLMessageWindowInit",          (void*)WOLMessageWindowInit },
-	{ NAMEKEY_INVALID, "WOLQuickMatchMenuInit",         (void*)WOLQuickMatchMenuInit },
-	{ NAMEKEY_INVALID, "WOLWelcomeMenuInit",            (void*)WOLWelcomeMenuInit },
-	{ NAMEKEY_INVALID, "WOLStatusMenuInit",             (void*)WOLStatusMenuInit },
-	{ NAMEKEY_INVALID, "WOLQMScoreScreenInit",          (void*)WOLQMScoreScreenInit },
-	{ NAMEKEY_INVALID, "WOLCustomScoreScreenInit",      (void*)WOLCustomScoreScreenInit },
-	{ NAMEKEY_INVALID, "NetworkDirectConnectInit",      (void*)NetworkDirectConnectInit },
-	{ NAMEKEY_INVALID, "PopupHostGameInit",             (void*)PopupHostGameInit },
-	{ NAMEKEY_INVALID, "PopupJoinGameInit",             (void*)PopupJoinGameInit },
-	{ NAMEKEY_INVALID, "PopupLadderSelectInit",         (void*)PopupLadderSelectInit },
-#endif
+	{ NAMEKEY_INVALID, "WOLLadderScreenInit",           GAMESPY_CALLBACK(WOLLadderScreenInit) },
+	{ NAMEKEY_INVALID, "WOLLoginMenuInit",              GAMESPY_CALLBACK(WOLLoginMenuInit) },
+	{ NAMEKEY_INVALID, "WOLLocaleSelectInit",           GAMESPY_CALLBACK(WOLLocaleSelectInit) },
+	{ NAMEKEY_INVALID, "WOLLobbyMenuInit",              GAMESPY_CALLBACK(WOLLobbyMenuInit) },
+	{ NAMEKEY_INVALID, "WOLGameSetupMenuInit",          GAMESPY_CALLBACK(WOLGameSetupMenuInit) },
+	{ NAMEKEY_INVALID, "WOLMapSelectMenuInit",          GAMESPY_CALLBACK(WOLMapSelectMenuInit) },
+	{ NAMEKEY_INVALID, "WOLBuddyOverlayInit",           GAMESPY_CALLBACK(WOLBuddyOverlayInit) },
+	{ NAMEKEY_INVALID, "WOLBuddyOverlayRCMenuInit",     GAMESPY_CALLBACK(WOLBuddyOverlayRCMenuInit) },
+	{ NAMEKEY_INVALID, "RCGameDetailsMenuInit",         GAMESPY_CALLBACK(RCGameDetailsMenuInit) },
+	{ NAMEKEY_INVALID, "GameSpyPlayerInfoOverlayInit",  GAMESPY_CALLBACK(GameSpyPlayerInfoOverlayInit) },
+	{ NAMEKEY_INVALID, "WOLMessageWindowInit",          GAMESPY_CALLBACK(WOLMessageWindowInit) },
+	{ NAMEKEY_INVALID, "WOLQuickMatchMenuInit",         GAMESPY_CALLBACK(WOLQuickMatchMenuInit) },
+	{ NAMEKEY_INVALID, "WOLWelcomeMenuInit",            GAMESPY_CALLBACK(WOLWelcomeMenuInit) },
+	{ NAMEKEY_INVALID, "WOLStatusMenuInit",             GAMESPY_CALLBACK(WOLStatusMenuInit) },
+	{ NAMEKEY_INVALID, "WOLQMScoreScreenInit",          GAMESPY_CALLBACK(WOLQMScoreScreenInit) },
+	{ NAMEKEY_INVALID, "WOLCustomScoreScreenInit",      GAMESPY_CALLBACK(WOLCustomScoreScreenInit) },
+	{ NAMEKEY_INVALID, "NetworkDirectConnectInit",      GAMESPY_CALLBACK(NetworkDirectConnectInit) },
+	{ NAMEKEY_INVALID, "PopupHostGameInit",             GAMESPY_CALLBACK(PopupHostGameInit) },
+	{ NAMEKEY_INVALID, "PopupJoinGameInit",             GAMESPY_CALLBACK(PopupJoinGameInit) },
+	{ NAMEKEY_INVALID, "PopupLadderSelectInit",         GAMESPY_CALLBACK(PopupLadderSelectInit) },
 	{ NAMEKEY_INVALID, "InGamePopupMessageInit",        (void*)InGamePopupMessageInit },
 	{ NAMEKEY_INVALID, "GameInfoWindowInit",            (void*)GameInfoWindowInit },
 	{ NAMEKEY_INVALID, "ScoreScreenInit",               (void*)ScoreScreenInit },
@@ -330,26 +327,24 @@ static FunctionLexicon::TableEntry winLayoutUpdateTable[] =
 #if !(RTS_GENERALS && RETAIL_COMPATIBLE_CRC)
 	{ NAMEKEY_INVALID, "ChallengeMenuUpdate",             (void*)ChallengeMenuUpdate }, // Added in Zero Hour
 #endif
-#if defined(SAGE_USE_GAMESPY) || defined(SAGE_USE_NGMP)
-	{ NAMEKEY_INVALID, "WOLLadderScreenUpdate",           (void*)WOLLadderScreenUpdate },
-	{ NAMEKEY_INVALID, "WOLLoginMenuUpdate",              (void*)WOLLoginMenuUpdate },
-	{ NAMEKEY_INVALID, "WOLLocaleSelectUpdate",           (void*)WOLLocaleSelectUpdate },
-	{ NAMEKEY_INVALID, "WOLLobbyMenuUpdate",              (void*)WOLLobbyMenuUpdate },
-	{ NAMEKEY_INVALID, "WOLGameSetupMenuUpdate",          (void*)WOLGameSetupMenuUpdate },
+	{ NAMEKEY_INVALID, "WOLLadderScreenUpdate",           GAMESPY_CALLBACK(WOLLadderScreenUpdate) },
+	{ NAMEKEY_INVALID, "WOLLoginMenuUpdate",              GAMESPY_CALLBACK(WOLLoginMenuUpdate) },
+	{ NAMEKEY_INVALID, "WOLLocaleSelectUpdate",           GAMESPY_CALLBACK(WOLLocaleSelectUpdate) },
+	{ NAMEKEY_INVALID, "WOLLobbyMenuUpdate",              GAMESPY_CALLBACK(WOLLobbyMenuUpdate) },
+	{ NAMEKEY_INVALID, "WOLGameSetupMenuUpdate",          GAMESPY_CALLBACK(WOLGameSetupMenuUpdate) },
 #if !(RTS_GENERALS && RETAIL_COMPATIBLE_CRC)
-	{ NAMEKEY_INVALID, "PopupHostGameUpdate",             (void*)PopupHostGameUpdate }, // Added in Zero Hour
+	{ NAMEKEY_INVALID, "PopupHostGameUpdate",             GAMESPY_CALLBACK(PopupHostGameUpdate) }, // Added in Zero Hour
 #endif
-	{ NAMEKEY_INVALID, "WOLMapSelectMenuUpdate",          (void*)WOLMapSelectMenuUpdate },
-	{ NAMEKEY_INVALID, "WOLBuddyOverlayUpdate",           (void*)WOLBuddyOverlayUpdate },
-	{ NAMEKEY_INVALID, "GameSpyPlayerInfoOverlayUpdate",  (void*)GameSpyPlayerInfoOverlayUpdate },
-	{ NAMEKEY_INVALID, "WOLMessageWindowUpdate",          (void*)WOLMessageWindowUpdate },
-	{ NAMEKEY_INVALID, "WOLQuickMatchMenuUpdate",         (void*)WOLQuickMatchMenuUpdate },
-	{ NAMEKEY_INVALID, "WOLWelcomeMenuUpdate",            (void*)WOLWelcomeMenuUpdate },
-	{ NAMEKEY_INVALID, "WOLStatusMenuUpdate",             (void*)WOLStatusMenuUpdate },
-	{ NAMEKEY_INVALID, "WOLQMScoreScreenUpdate",          (void*)WOLQMScoreScreenUpdate },
-	{ NAMEKEY_INVALID, "WOLCustomScoreScreenUpdate",      (void*)WOLCustomScoreScreenUpdate },
-	{ NAMEKEY_INVALID, "NetworkDirectConnectUpdate",      (void*)NetworkDirectConnectUpdate },
-#endif
+	{ NAMEKEY_INVALID, "WOLMapSelectMenuUpdate",          GAMESPY_CALLBACK(WOLMapSelectMenuUpdate) },
+	{ NAMEKEY_INVALID, "WOLBuddyOverlayUpdate",           GAMESPY_CALLBACK(WOLBuddyOverlayUpdate) },
+	{ NAMEKEY_INVALID, "GameSpyPlayerInfoOverlayUpdate",  GAMESPY_CALLBACK(GameSpyPlayerInfoOverlayUpdate) },
+	{ NAMEKEY_INVALID, "WOLMessageWindowUpdate",          GAMESPY_CALLBACK(WOLMessageWindowUpdate) },
+	{ NAMEKEY_INVALID, "WOLQuickMatchMenuUpdate",         GAMESPY_CALLBACK(WOLQuickMatchMenuUpdate) },
+	{ NAMEKEY_INVALID, "WOLWelcomeMenuUpdate",            GAMESPY_CALLBACK(WOLWelcomeMenuUpdate) },
+	{ NAMEKEY_INVALID, "WOLStatusMenuUpdate",             GAMESPY_CALLBACK(WOLStatusMenuUpdate) },
+	{ NAMEKEY_INVALID, "WOLQMScoreScreenUpdate",          GAMESPY_CALLBACK(WOLQMScoreScreenUpdate) },
+	{ NAMEKEY_INVALID, "WOLCustomScoreScreenUpdate",      GAMESPY_CALLBACK(WOLCustomScoreScreenUpdate) },
+	{ NAMEKEY_INVALID, "NetworkDirectConnectUpdate",      GAMESPY_CALLBACK(NetworkDirectConnectUpdate) },
 	{ NAMEKEY_INVALID, "ScoreScreenUpdate",               (void*)ScoreScreenUpdate },
 	{ NAMEKEY_INVALID, "DownloadMenuUpdate",              (void*)DownloadMenuUpdate },
 	// GeneralsX @feature fbraz3 14/10/2026 GeneralsX options menu update callback
@@ -380,23 +375,21 @@ static FunctionLexicon::TableEntry winLayoutShutdownTable[] =
 #if !(RTS_GENERALS && RETAIL_COMPATIBLE_CRC)
 	{ NAMEKEY_INVALID, "ChallengeMenuShutdown",             (void*)ChallengeMenuShutdown }, // Added in Zero Hour
 #endif
-#if defined(SAGE_USE_GAMESPY) || defined(SAGE_USE_NGMP)
-	{ NAMEKEY_INVALID, "WOLLadderScreenShutdown",           (void*)WOLLadderScreenShutdown },
-	{ NAMEKEY_INVALID, "WOLLoginMenuShutdown",              (void*)WOLLoginMenuShutdown },
-	{ NAMEKEY_INVALID, "WOLLocaleSelectShutdown",           (void*)WOLLocaleSelectShutdown },
-	{ NAMEKEY_INVALID, "WOLLobbyMenuShutdown",              (void*)WOLLobbyMenuShutdown },
-	{ NAMEKEY_INVALID, "WOLGameSetupMenuShutdown",          (void*)WOLGameSetupMenuShutdown },
-	{ NAMEKEY_INVALID, "WOLMapSelectMenuShutdown",          (void*)WOLMapSelectMenuShutdown },
-	{ NAMEKEY_INVALID, "WOLBuddyOverlayShutdown",           (void*)WOLBuddyOverlayShutdown },
-	{ NAMEKEY_INVALID, "GameSpyPlayerInfoOverlayShutdown",  (void*)GameSpyPlayerInfoOverlayShutdown },
-	{ NAMEKEY_INVALID, "WOLMessageWindowShutdown",          (void*)WOLMessageWindowShutdown },
-	{ NAMEKEY_INVALID, "WOLQuickMatchMenuShutdown",         (void*)WOLQuickMatchMenuShutdown },
-	{ NAMEKEY_INVALID, "WOLWelcomeMenuShutdown",            (void*)WOLWelcomeMenuShutdown },
-	{ NAMEKEY_INVALID, "WOLStatusMenuShutdown",             (void*)WOLStatusMenuShutdown },
-	{ NAMEKEY_INVALID, "WOLQMScoreScreenShutdown",          (void*)WOLQMScoreScreenShutdown },
-	{ NAMEKEY_INVALID, "WOLCustomScoreScreenShutdown",      (void*)WOLCustomScoreScreenShutdown },
-	{ NAMEKEY_INVALID, "NetworkDirectConnectShutdown",      (void*)NetworkDirectConnectShutdown },
-#endif
+	{ NAMEKEY_INVALID, "WOLLadderScreenShutdown",           GAMESPY_CALLBACK(WOLLadderScreenShutdown) },
+	{ NAMEKEY_INVALID, "WOLLoginMenuShutdown",              GAMESPY_CALLBACK(WOLLoginMenuShutdown) },
+	{ NAMEKEY_INVALID, "WOLLocaleSelectShutdown",           GAMESPY_CALLBACK(WOLLocaleSelectShutdown) },
+	{ NAMEKEY_INVALID, "WOLLobbyMenuShutdown",              GAMESPY_CALLBACK(WOLLobbyMenuShutdown) },
+	{ NAMEKEY_INVALID, "WOLGameSetupMenuShutdown",          GAMESPY_CALLBACK(WOLGameSetupMenuShutdown) },
+	{ NAMEKEY_INVALID, "WOLMapSelectMenuShutdown",          GAMESPY_CALLBACK(WOLMapSelectMenuShutdown) },
+	{ NAMEKEY_INVALID, "WOLBuddyOverlayShutdown",           GAMESPY_CALLBACK(WOLBuddyOverlayShutdown) },
+	{ NAMEKEY_INVALID, "GameSpyPlayerInfoOverlayShutdown",  GAMESPY_CALLBACK(GameSpyPlayerInfoOverlayShutdown) },
+	{ NAMEKEY_INVALID, "WOLMessageWindowShutdown",          GAMESPY_CALLBACK(WOLMessageWindowShutdown) },
+	{ NAMEKEY_INVALID, "WOLQuickMatchMenuShutdown",         GAMESPY_CALLBACK(WOLQuickMatchMenuShutdown) },
+	{ NAMEKEY_INVALID, "WOLWelcomeMenuShutdown",            GAMESPY_CALLBACK(WOLWelcomeMenuShutdown) },
+	{ NAMEKEY_INVALID, "WOLStatusMenuShutdown",             GAMESPY_CALLBACK(WOLStatusMenuShutdown) },
+	{ NAMEKEY_INVALID, "WOLQMScoreScreenShutdown",          GAMESPY_CALLBACK(WOLQMScoreScreenShutdown) },
+	{ NAMEKEY_INVALID, "WOLCustomScoreScreenShutdown",      GAMESPY_CALLBACK(WOLCustomScoreScreenShutdown) },
+	{ NAMEKEY_INVALID, "NetworkDirectConnectShutdown",      GAMESPY_CALLBACK(NetworkDirectConnectShutdown) },
 	{ NAMEKEY_INVALID, "ScoreScreenShutdown",               (void*)ScoreScreenShutdown },
 	{ NAMEKEY_INVALID, "DownloadMenuShutdown",              (void*)DownloadMenuShutdown },
 	// GeneralsX @feature fbraz3 14/10/2026 GeneralsX options menu shutdown callback
