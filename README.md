@@ -80,7 +80,7 @@ export VULKAN_SDK=$HOME/VulkanSDK/<version>/macOS   # add to your shell profile
 Clone, build, get assets, play:
 
 ```sh
-git clone https://github.com/ammaarreshi/Generals-Mac-iOS-iPad.git GeneralsX
+git clone https://github.com/Mosiuropu/Generals-Mac-iOS-iPad.git GeneralsX
 cd GeneralsX
 ./scripts/build/macos/build-macos-zh.sh     # checks deps, configures, builds
 ./scripts/build/macos/deploy-macos-zh.sh    # creates ~/GeneralsX/GeneralsZH + run.sh
@@ -107,6 +107,18 @@ GX_TEAM_ID=<your-team-id> GX_BUNDLE_ID=com.you.generalszh \
 Find your team id in Xcode → Settings → Accounts. Assets ship inside the app
 bundle (self-contained install); `--dev` skips the ~2.7 GB copy for fast code
 iteration.
+
+## Prebuilt CI artifacts
+
+This fork has GitHub Actions workflows for builds you can run by hand (Actions tab → Run workflow):
+
+| Workflow | Runner | Output |
+|---|---|---|
+| `build-ios-ipa.yml` | `macos-15-intel` | Unsigned `GeneralsXZH-unsigned.ipa` (no signing; sideload with your own tool) |
+| `build-macos-zh.yml` | `macos-14` | `GeneralsXZH-macos-arm64.tar` (Zero Hour app bundle) |
+| `build-macos.yml` | macOS | Base macOS build |
+
+The workflows do not include game assets. Add your own copy after install.
 
 ## Where things are
 
